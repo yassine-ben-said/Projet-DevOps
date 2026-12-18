@@ -45,7 +45,7 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/frontend:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/frontend:latest
 
-    deploy:
+  deploy:
     needs: build-and-push
     runs-on: self-hosted
     defaults:
