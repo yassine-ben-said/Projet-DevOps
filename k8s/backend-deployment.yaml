@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: backend:v1
+          image: yassinebensaid/backend:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
