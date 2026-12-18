@@ -45,22 +45,22 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/frontend:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/frontend:latest
 
-  deploy:
+    deploy:
     needs: build-and-push
     runs-on: self-hosted
     defaults:
       run:
-        shell: bash
+        shell: powershell
     env:
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@v4
+      - name: Appliquer les fichiers Kubernetes
+        run: kubectl apply -f k8s/
       - name: Utiliser les images de ce commit
         run: |
-          sed -i "s|image: .*/backend:.*|image: ${DOCKERHUB_USERNAME}/backend:${GITHUB_SHA}|" k8s/backend-deployment.yaml
-          sed -i "s|image: .*/frontend:.*|image: ${DOCKERHUB_USERNAME}/frontend:${GITHUB_SHA}|" k8s/frontend-deployment.yaml
-      - name: Déployer sur Kubernetes
-        run: kubectl apply -f k8s/
+          kubectl set image deployment/backend backend="$env:DOCKERHUB_USERNAME/backend:$env:GITHUB_SHA"
+          kubectl set image deployment/frontend frontend="$env:DOCKERHUB_USERNAME/frontend:$env:GITHUB_SHA"
       - name: Attendre la fin du déploiement
         run: |
           kubectl rollout status deployment/backend --timeout=180s
